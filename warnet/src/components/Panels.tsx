@@ -10,8 +10,8 @@ export default function Panels() {
   const move = (d: number) => setI((i + d + categories.length) % categories.length);
   const round = "h-10 w-10 rounded-full";
   return (
-    <div className="relative z-10 -mt-20 grid gap-3 px-4 md:grid-cols-[1.3fr_1.2fr_.7fr]">
-      <article className="rise flex items-center gap-4 p-3">
+    <div className="relative z-10 -mt-12 grid grid-cols-2 gap-2 px-2 md:-mt-20 md:gap-3 md:px-4 md:grid-cols-[1.3fr_1.2fr_.7fr]">
+      <article className="rise col-span-2 flex items-center gap-4 p-3 md:col-span-1">
         <PcArt id={c.id} className="h-28 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-xs uppercase tracking-widest text-muted">Pilihan PC 0{i + 1} / 0{categories.length}</p>

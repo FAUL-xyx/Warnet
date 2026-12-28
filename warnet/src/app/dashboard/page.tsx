@@ -19,13 +19,13 @@ export default function Dashboard() {
 
   const save = (next: Booking[]) => { setList(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
   const cat = (id: string) => categories.find((c) => c.id === id)!;
+  const isFull = (b: Booking) => {
+    const s = (x: Booking) => new Date(`${x.date}T${x.time}`).getTime();
+    return list.filter((x) => x.status === "confirmed" && x.cat === b.cat && s(x) < s(b) + b.hours * 36e5 && s(x) + x.hours * 36e5 > s(b)).length >= cat(b.cat).capacity;
+  };
   const setStatus = (code: string, status: Booking["status"]) => {
     const b = list.find((x) => x.code === code)!;
-    if (status === "confirmed") {
-      const s = (x: Booking) => new Date(`${x.date}T${x.time}`).getTime();
-      const used = list.filter((x) => x.status === "confirmed" && x.cat === b.cat && s(x) < s(b) + b.hours * 36e5 && s(x) + x.hours * 36e5 > s(b)).length;
-      if (used >= cat(b.cat).capacity) return setNote(`${b.code} tidak bisa diterima: slot ${cat(b.cat).name} penuh.`);
-    }
+    if (status === "confirmed" && isFull(b)) return;
     setNote(""); save(list.map((x) => (x.code === code ? { ...x, status } : x)));
   };
   const sample = () => {
@@ -116,8 +116,9 @@ export default function Dashboard() {
                 <p className="text-sm">{b.date} pukul {b.time}</p>
                 <p className="text-sm opacity-70">{b.code}, {b.phone}</p>
                 {b.status === "pending" && (
-                  <div className="mt-3 flex gap-2">
-                    <button onClick={() => setStatus(b.code, "confirmed")} className="rounded-full bg-white px-4 py-2 text-neutral-900">Terima</button>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {isFull(b) && <p className="w-full text-sm text-amber-300">Slot {cat(b.cat).name} di jam ini penuh (maks. {cat(b.cat).capacity} PC).</p>}
+                    <button disabled={isFull(b)} onClick={() => setStatus(b.code, "confirmed")} className="rounded-full bg-white px-4 py-2 text-neutral-900 disabled:opacity-40">{isFull(b) ? "Penuh" : "Terima"}</button>
                     <button onClick={() => setStatus(b.code, "rejected")} className="rounded-full border border-white/50 px-4 py-2">Tolak</button>
                   </div>
                 )}
