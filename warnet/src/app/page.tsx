@@ -1,5 +1,6 @@
+import { Price } from "@/data/store";
 import BookingBar from "@/components/BookingBar";
-import { categories, facilities, promo, reviews, rupiah } from "@/data/demo";
+import { categories, facilities, promo, reviews } from "@/data/demo";
 
 export default function Home() {
   return (
@@ -17,12 +18,12 @@ export default function Home() {
 
       <section id="pc" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-5xl">Pilih PC</h2>
-        <p className="mt-1 text-sm text-muted">Mulai {rupiah(Math.min(...categories.map((c) => c.price)))} per jam. Spesifikasi dan harga adalah data demo.</p>
+        <p className="mt-1 text-sm text-muted">Mulai <Price /> per jam. Spesifikasi dan harga adalah data demo.</p>
         <div className="mt-8 flex snap-x gap-4 overflow-x-auto md:grid md:grid-cols-3">
           {categories.map((c) => (
             <article key={c.id} className="w-[78%] shrink-0 snap-start border-t-2 border-accent bg-panel p-5 md:w-auto">
               <h3 className="font-display text-4xl">{c.name}</h3>
-              <p className="mt-1 text-xl">{rupiah(c.price)} / jam</p>
+              <p className="mt-1 text-xl"><Price id={c.id} /> / jam</p>
               <p className="mt-4 text-muted">{c.gpu}<br />RAM {c.ram}<br />Monitor {c.monitor}</p>
             </article>
           ))}

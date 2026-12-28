@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { business } from "@/data/demo";
 
 const links = [["PC & harga", "/#pc"], ["Fasilitas", "/#fasilitas"], ["Lokasi", "/#lokasi"]];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const path = usePathname();
   const items = links.map(([label, href]) => (
     <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-full px-4 py-2 hover:bg-line">{label}</a>
   ));
+  if (path.startsWith("/dashboard")) return null;
   return (
     <header className="fixed inset-x-0 top-0 z-20 p-3">
       <div className="mx-auto max-w-6xl rounded-3xl border border-line bg-ink/90 px-4 py-2 backdrop-blur">

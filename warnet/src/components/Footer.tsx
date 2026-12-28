@@ -1,6 +1,9 @@
+"use client";
+import { usePathname } from "next/navigation";
 import { business } from "@/data/demo";
 
 export default function Footer() {
+  if (usePathname().startsWith("/dashboard")) return null;
   return (
     <footer id="lokasi" className="border-t border-line px-5 py-12">
       <div className="mx-auto max-w-6xl">

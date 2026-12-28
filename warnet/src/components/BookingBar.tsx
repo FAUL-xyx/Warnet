@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import { categories, rupiah } from "@/data/demo";
+import { usePrices } from "@/data/store";
 
 export default function BookingBar() {
   const [f, setF] = useState({ cat: "regular", date: "", time: "", hours: 2 });
   const [error, setError] = useState("");
+  const [prices] = usePrices();
   const [done, setDone] = useState(false);
   const c = categories.find((x) => x.id === f.cat)!;
   const set = (patch: Partial<typeof f>) => { setF({ ...f, ...patch }); setDone(false); setError(""); };
@@ -35,7 +37,7 @@ export default function BookingBar() {
       {done && (
         <div role="status" className="mt-4 border-t border-dashed border-line pt-4">
           <p>{c.name}, {f.hours} jam, {f.date} pukul {f.time}</p>
-          <p className="font-display text-4xl">{rupiah(c.price * f.hours)}</p>
+          <p className="font-display text-4xl">{rupiah(prices[f.cat] * f.hours)}</p>
           <p className="text-sm text-muted">Simulasi dengan harga demo. Belum ada booking yang tersimpan.</p>
           <a className="mt-3 inline-block rounded-lg bg-accent px-5 py-2 font-semibold text-ink" href={`/booking?cat=${f.cat}&date=${f.date}&time=${f.time}&hours=${f.hours}`}>Lanjut isi data</a>
         </div>

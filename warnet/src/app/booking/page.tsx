@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { categories, rupiah } from "@/data/demo";
+import { usePrices } from "@/data/store";
 
 type Booking = { code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; status: "pending" | "confirmed" | "rejected" | "cancelled" };
 const KEY = "swarnet-demo-bookings";
@@ -12,6 +13,7 @@ export default function BookingPage() {
   const [f, setF] = useState({ cat: "regular", date: "", time: "", hours: 2, name: "", phone: "" });
   const [list, setList] = useState<Booking[]>([]);
   const [error, setError] = useState("");
+  const [prices] = usePrices();
   const [code, setCode] = useState("");
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function BookingPage() {
             <p>{current.name}, {current.phone}</p>
             <p>{categories.find((x) => x.id === current.cat)!.name}, {current.hours} jam</p>
             <p>{current.date} pukul {current.time}</p>
-            <p className="mt-2 text-2xl">{rupiah(categories.find((x) => x.id === current.cat)!.price * current.hours)}</p>
+            <p className="mt-2 text-2xl">{rupiah(prices[current.cat] * current.hours)}</p>
           </div>
           {current.status === "pending" && (<>
             <p className="text-sm text-muted">Simulasi keputusan owner:</p>
@@ -71,7 +73,7 @@ export default function BookingPage() {
         <form onSubmit={submit} noValidate className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-panel p-4">
           <label className="col-span-2">Kategori PC
             <select className="field" value={f.cat} onChange={(e) => set({ cat: e.target.value })}>
-              {categories.map((x) => <option key={x.id} value={x.id}>{x.name}, {rupiah(x.price)}/jam</option>)}
+              {categories.map((x) => <option key={x.id} value={x.id}>{x.name}, {rupiah(prices[x.id])}/jam</option>)}
             </select></label>
           <label>Tanggal<input type="date" className="field" value={f.date} onChange={(e) => set({ date: e.target.value })} /></label>
           <label>Jam datang<input type="time" className="field" value={f.time} onChange={(e) => set({ time: e.target.value })} /></label>
@@ -81,7 +83,7 @@ export default function BookingPage() {
             </select></label>
           <label className="col-span-2">Nama<input className="field" autoComplete="name" value={f.name} onChange={(e) => set({ name: e.target.value })} /></label>
           <label className="col-span-2">Nomor WhatsApp<input type="tel" className="field" autoComplete="tel" value={f.phone} onChange={(e) => set({ phone: e.target.value })} /></label>
-          <p className="col-span-2 border-t border-dashed border-line pt-3">Estimasi: <span className="font-display text-3xl">{rupiah(c.price * f.hours)}</span></p>
+          <p className="col-span-2 border-t border-dashed border-line pt-3">Estimasi: <span className="font-display text-3xl">{rupiah(prices[f.cat] * f.hours)}</span></p>
           {error && <p role="alert" className="col-span-2 text-accent">{error}</p>}
           <button className="col-span-2 rounded-lg bg-accent py-3 font-semibold text-ink">Kirim booking demo</button>
         </form>
