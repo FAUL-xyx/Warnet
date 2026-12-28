@@ -6,7 +6,18 @@ import { facilities, promo, reviews } from "@/data/demo";
 export default function Home() {
   return (
     <main>
-      <div className="mx-auto max-w-6xl px-3 pt-24">
+      <section className="relative flex h-[85svh] min-h-[32rem] items-end px-5 pb-10 md:hidden">
+        <img src="/hero.jpg" alt="Deretan PC gaming S Warnet" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10" />
+        <div className="rise relative text-white">
+          <h1 className="font-[family-name:var(--f-brand)] text-7xl uppercase leading-[.9]">Datang,<br />duduk,<br />main.</h1>
+          <p className="mt-4 max-w-xs">Pilih PC, tentukan jam, lalu tunggu konfirmasi.</p>
+          <p className="mt-1 text-sm text-white/70">Status buka (demo): belum diatur owner</p>
+          <a href="/booking" className="mt-5 block rounded-[999px] bg-[#f08a3c] py-3 text-center font-semibold text-black">Booking sekarang</a>
+        </div>
+      </section>
+
+      <div className="mx-auto hidden max-w-6xl px-3 pt-24 md:block">
         <section className="relative h-[24rem] md:h-[38rem] overflow-hidden rounded-[2rem]">
           <img src="/hero.jpg" alt="Deretan PC gaming S Warnet" className="absolute inset-0 h-full w-full object-cover object-bottom" />
           <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/75 to-transparent md:via-40%" />
