@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import { categories } from "@/data/demo";
 import { PcArt } from "@/components/Pickers";
-import { Price } from "@/data/store";
+import { Price, useCategories } from "@/data/store";
 
 export function PcCards() {
   const [open, setOpen] = useState("");
+  const [categories] = useCategories();
   return (
     <div className="mt-6 grid grid-cols-3 gap-2 md:gap-4">
       {categories.map((c) => {
@@ -19,7 +19,7 @@ export function PcCards() {
             <div id={`spek-${c.id}`} className={`absolute inset-0 flex flex-col justify-center bg-text p-2 pb-12 text-xs md:p-6 md:text-xl text-ink transition-[clip-path,visibility] duration-700 ${on ? "visible [clip-path:circle(150%_at_50%_100%)]" : "invisible [clip-path:circle(0%_at_50%_100%)]"}`}>
               <h3 className="font-display text-base uppercase md:text-5xl">{c.name}</h3>
               <p className="mt-3">{c.gpu}<br />RAM {c.ram}<br />Monitor {c.monitor}</p>
-              <p className="mt-2 text-sm">Spesifikasi contoh.</p>
+              
               <a href={`/booking?cat=${c.id}`} className="mt-5 rounded-full bg-ink py-3 text-center text-text">Booking</a>
             </div>
             <button onClick={() => setOpen(on ? "" : c.id)} aria-expanded={on} aria-controls={`spek-${c.id}`} className={`absolute bottom-2 left-2 right-2 rounded-full border py-2 text-xs md:bottom-4 md:left-5 md:right-5 md:text-base ${on ? "border-ink text-ink" : "border-text"}`}>{on ? "Tutup" : "Spesifikasi"}</button>

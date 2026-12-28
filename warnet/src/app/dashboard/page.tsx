@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { categories, rupiah } from "@/data/demo";
 import CountUp from "@/components/CountUp";
 import { db } from "@/data/supabase";
-import { usePrices } from "@/data/store";
+import PcEditor from "@/components/PcEditor";
+import { useCategories, usePrices } from "@/data/store";
 
 type Status = "pending" | "confirmed" | "rejected" | "cancelled";
 type Booking = { id: string; code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; total: number; status: Status };
 const label = { pending: "Menunggu", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan" };
-const tabs = ["Ringkasan", "Booking", "Harga"];
+const tabs = ["Ringkasan", "Booking", "PC", "Harga"];
 
 export default function Dashboard() {
   const [owner, setOwner] = useState<boolean | null>(null);
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const [tab, setTab] = useState(tabs[0]);
   const [list, setList] = useState<Booking[]>([]);
   const [prices, savePrices] = usePrices();
+  const [cats, reloadCats] = useCategories();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
 
@@ -51,7 +53,7 @@ export default function Dashboard() {
   }
   const signOut = async () => { await db.auth.signOut(); setList([]); setOwner(false); };
 
-  const cat = (id: string) => categories.find((c) => c.id === id)!;
+  const cat = (id: string) => cats.find((c) => c.id === id)!;
   const isFull = (b: Booking) => {
     const s = (x: Booking) => new Date(`${x.date}T${x.time}`).getTime();
     return list.filter((x) => x.status === "confirmed" && x.cat === b.cat && s(x) < s(b) + b.hours * 36e5 && s(x) + x.hours * 36e5 > s(b)).length >= cat(b.cat).capacity;
@@ -72,6 +74,12 @@ export default function Dashboard() {
     setDraft({}); setNote("Harga tersimpan.");
   }
   const count = (s: Status) => list.filter((b) => b.status === s).length;
+
+  const used: Record<string, number> = {};
+  for (const b of list) {
+    const s = new Date(`${b.date}T${b.time}`).getTime();
+    if (b.status === "confirmed" && s <= Date.now() && s + b.hours * 36e5 > Date.now()) used[b.cat] = (used[b.cat] ?? 0) + 1;
+  }
 
   if (owner === null) return <main className="min-h-screen p-8 pt-28">Memuat...</main>;
   if (!owner) return (
@@ -98,7 +106,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-neutral-200 text-neutral-900 md:flex md:gap-5 md:p-5">
       <aside className="side bg-white p-4 md:sticky md:top-5 md:h-[calc(100vh-2.5rem)] md:w-52 md:shrink-0 md:rounded-3xl">
         <p className="font-display text-3xl">S Warnet</p>
-        <nav className="mt-3 flex gap-2 md:mt-8 md:flex-col">
+        <nav className="mt-3 flex flex-wrap gap-2 md:mt-8 md:flex-col">
           {tabs.map((t) => (
             <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => { setTab(t); setNote(""); }} className={`rounded-full px-4 py-2 text-left transition ${tab === t ? "bg-neutral-900 text-white" : "hover:bg-neutral-100"}`}>{t}</button>
           ))}
@@ -142,7 +150,9 @@ export default function Dashboard() {
           </div>
         )}
 
-        {tab !== "Harga" && (<>
+        {tab === "PC" && <PcEditor cats={cats} used={used} onSaved={reloadCats} />}
+
+        {(tab === "Ringkasan" || tab === "Booking") && (<>
           <div className="mt-5 flex items-center justify-between">
             <h2 className="font-semibold">Daftar booking</h2>
           </div>
