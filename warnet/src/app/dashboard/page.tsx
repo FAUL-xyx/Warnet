@@ -2,49 +2,89 @@
 import { useEffect, useState } from "react";
 import { categories, rupiah } from "@/data/demo";
 import CountUp from "@/components/CountUp";
+import { db } from "@/data/supabase";
 import { usePrices } from "@/data/store";
 
-type Booking = { code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; status: "pending" | "confirmed" | "rejected" | "cancelled" };
-const KEY = "swarnet-demo-bookings";
+type Status = "pending" | "confirmed" | "rejected" | "cancelled";
+type Booking = { id: string; code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; total: number; status: Status };
 const label = { pending: "Menunggu", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan" };
 const tabs = ["Ringkasan", "Booking", "Harga"];
 
 export default function Dashboard() {
+  const [owner, setOwner] = useState<boolean | null>(null);
+  const [login, setLogin] = useState({ email: "", password: "" });
   const [tab, setTab] = useState(tabs[0]);
   const [list, setList] = useState<Booking[]>([]);
   const [prices, savePrices] = usePrices();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
-  useEffect(() => { try { setList(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch {} }, []);
 
-  const save = (next: Booking[]) => { setList(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
+  async function load() {
+    const { data, error } = await db.from("bookings").select("*").order("start_at");
+    if (error) return setNote("Gagal memuat booking.");
+    setList(data.map((r) => {
+      const d = new Date(r.start_at);
+      return { id: r.id, code: r.code, name: r.name, phone: r.phone, cat: r.category_id, hours: r.hours, total: r.total, status: r.status, date: d.toLocaleDateString("sv-SE"), time: d.toTimeString().slice(0, 5) };
+    }));
+  }
+  const check = async () => {
+    const { data: auth } = await db.auth.getSession();
+    if (!auth.session) return setOwner(false);
+    const { data } = await db.rpc("is_owner");
+    if (!data) { await db.auth.signOut(); setNote("Akun ini bukan owner."); }
+    setOwner(Boolean(data));
+  };
+  useEffect(() => { check(); }, []);
+  useEffect(() => {
+    if (!owner) return;
+    load();
+    const t = setInterval(load, 15000);
+    return () => clearInterval(t);
+  }, [owner]);
+
+  async function signIn(e: React.FormEvent) {
+    e.preventDefault();
+    setNote("");
+    const { error } = await db.auth.signInWithPassword(login);
+    if (error) return setNote("Email atau password salah.");
+    check();
+  }
+  const signOut = async () => { await db.auth.signOut(); setList([]); setOwner(false); };
+
   const cat = (id: string) => categories.find((c) => c.id === id)!;
   const isFull = (b: Booking) => {
     const s = (x: Booking) => new Date(`${x.date}T${x.time}`).getTime();
     return list.filter((x) => x.status === "confirmed" && x.cat === b.cat && s(x) < s(b) + b.hours * 36e5 && s(x) + x.hours * 36e5 > s(b)).length >= cat(b.cat).capacity;
   };
-  const setStatus = (code: string, status: Booking["status"]) => {
-    const b = list.find((x) => x.code === code)!;
-    if (status === "confirmed" && isFull(b)) return;
-    setNote(""); save(list.map((x) => (x.code === code ? { ...x, status } : x)));
-  };
-  const sample = () => {
-    const date = new Date(Date.now() + 864e5).toLocaleDateString("sv-SE");
-    save([...list, ...categories.map((c, i) => ({ code: `CONTOH-${Date.now() % 10000}${i}`, name: `Pelanggan contoh ${i + 1}`, phone: "08xx (contoh)", cat: c.id, date, time: `1${i + 3}:00`, hours: i + 1, status: "pending" as const }))]);
-  };
-  function submitPrices(e: React.FormEvent) {
+  async function setStatus(id: string, status: Status) {
+    const { data, error } = await db.from("bookings").update({ status }).eq("id", id).select();
+    setNote(error ? error.message : data.length ? "" : "Perubahan tidak tersimpan.");
+    load();
+  }
+  async function submitPrices(e: React.FormEvent) {
     e.preventDefault();
     const next = { ...prices };
     for (const [k, v] of Object.entries(draft)) {
       if (!(Number(v) >= 1000 && Number(v) <= 100000)) return setNote("Harga harus Rp1.000 sampai Rp100.000 per jam.");
       next[k] = Number(v);
     }
-    savePrices(next); setDraft({}); setNote("Harga demo tersimpan.");
+    if (!(await savePrices(next))) return setNote("Harga gagal disimpan.");
+    setDraft({}); setNote("Harga tersimpan.");
   }
+  const count = (s: Status) => list.filter((b) => b.status === s).length;
 
-  const count = (s: Booking["status"]) => list.filter((b) => b.status === s).length;
-  const head = "font-display text-2xl uppercase tracking-wide";
-  const btn = "px-5 py-2 font-display text-lg uppercase tracking-wider";
+  if (owner === null) return <main className="min-h-screen p-8 pt-28">Memuat...</main>;
+  if (!owner) return (
+    <main className="min-h-screen bg-neutral-200 px-4 py-20 text-neutral-900">
+      <form onSubmit={signIn} className="rise mx-auto max-w-sm space-y-3 rounded-3xl bg-white p-6">
+        <h1 className="font-display text-3xl">Login Owner</h1>
+        <label className="block">Email<input type="email" required autoComplete="username" className="mt-1 w-full rounded-full border border-neutral-300 px-4 py-2" value={login.email} onChange={(e) => setLogin({ ...login, email: e.target.value })} /></label>
+        <label className="block">Password<input type="password" required autoComplete="current-password" className="mt-1 w-full rounded-full border border-neutral-300 px-4 py-2" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} /></label>
+        {note && <p role="alert">{note}</p>}
+        <button className="rounded-full bg-neutral-900 px-6 py-2 text-white">Masuk</button>
+      </form>
+    </main>
+  );
 
   const days = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
   const week = days.map((_, i) => list.filter((b) => (new Date(b.date + "T00:00").getDay() + 6) % 7 === i).length);
@@ -63,12 +103,13 @@ export default function Dashboard() {
             <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => { setTab(t); setNote(""); }} className={`rounded-full px-4 py-2 text-left transition ${tab === t ? "bg-neutral-900 text-white" : "hover:bg-neutral-100"}`}>{t}</button>
           ))}
           <a href="/" className="px-4 py-2 text-neutral-500">Lihat web</a>
+          <button onClick={signOut} className="rounded-full px-4 py-2 text-left">Keluar</button>
         </nav>
       </aside>
 
       <main className="min-w-0 flex-1 p-4 md:p-2">
         <h1 className="font-display text-4xl">{tab === "Ringkasan" ? "Halo, Owner!" : tab}</h1>
-        <p className="text-sm text-neutral-600">Mode demo tanpa login. Jangan isi data pelanggan asli.</p>
+        <p className="text-sm text-neutral-600">Data diperbarui otomatis tiap 15 detik.</p>
         {note && <p role="status" className="mt-3 rounded-2xl border border-neutral-900 bg-white p-3">{note}</p>}
 
         {tab === "Ringkasan" && (
@@ -104,7 +145,6 @@ export default function Dashboard() {
         {tab !== "Harga" && (<>
           <div className="mt-5 flex items-center justify-between">
             <h2 className="font-semibold">Daftar booking</h2>
-            <button onClick={sample} className="rounded-full bg-neutral-900 px-4 py-2 text-white">Isi data contoh</button>
           </div>
           {!list.length && <p className="mt-3 text-neutral-600">Belum ada booking.</p>}
           <ul className="stagger lift mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -112,14 +152,14 @@ export default function Dashboard() {
               <li key={b.code} className={`${b.status === "pending" ? dark : card} transition-transform hover:-translate-y-1`}>
                 <p className="flex items-center gap-2 text-sm">{b.status === "pending" && <span className="pulse h-2 w-2 rounded-full bg-amber-500" />}{label[b.status]}</p>
                 <p className="font-display text-2xl">{b.name}</p>
-                <p className="text-sm">{cat(b.cat).name}, {b.hours} jam, {rupiah(prices[b.cat] * b.hours)}</p>
+                <p className="text-sm">{cat(b.cat).name}, {b.hours} jam, {rupiah(b.total)}</p>
                 <p className="text-sm">{b.date} pukul {b.time}</p>
                 <p className="text-sm opacity-70">{b.code}, {b.phone}</p>
                 {b.status === "pending" && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {isFull(b) && <p className="w-full text-sm text-amber-300">Slot {cat(b.cat).name} di jam ini penuh (maks. {cat(b.cat).capacity} PC).</p>}
-                    <button disabled={isFull(b)} onClick={() => setStatus(b.code, "confirmed")} className="rounded-full bg-white px-4 py-2 text-neutral-900 disabled:opacity-40">{isFull(b) ? "Penuh" : "Terima"}</button>
-                    <button onClick={() => setStatus(b.code, "rejected")} className="rounded-full border border-white/50 px-4 py-2">Tolak</button>
+                    <button disabled={isFull(b)} onClick={() => setStatus(b.id, "confirmed")} className="rounded-full bg-white px-4 py-2 text-neutral-900 disabled:opacity-40">{isFull(b) ? "Penuh" : "Terima"}</button>
+                    <button onClick={() => setStatus(b.id, "rejected")} className="rounded-full border border-white/50 px-4 py-2">Tolak</button>
                   </div>
                 )}
               </li>

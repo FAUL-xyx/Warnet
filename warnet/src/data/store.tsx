@@ -1,13 +1,24 @@
 "use client";
-// Penyimpanan DEMO di browser. Nanti diganti database.
 import { useEffect, useState } from "react";
 import { categories, rupiah } from "./demo";
+import { db, ready } from "./supabase";
 
-const KEY = "swarnet-demo-prices";
 export function usePrices() {
   const [prices, setPrices] = useState<Record<string, number>>(() => Object.fromEntries(categories.map((c) => [c.id, c.price])));
-  useEffect(() => { try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); setPrices((p) => ({ ...p, ...Object.fromEntries(Object.entries(s).filter(([k, v]) => k in p && typeof v === "number" && v >= 1000 && v <= 100000)) as Record<string, number> })); } catch {} }, []);
-  const save = (next: Record<string, number>) => { setPrices(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
+  useEffect(() => {
+    if (!ready) return;
+    db.from("categories").select("id,price").then(({ data }) => {
+      if (data) setPrices((p) => ({ ...p, ...Object.fromEntries(data.map((r) => [r.id, r.price])) }));
+    });
+  }, []);
+  async function save(next: Record<string, number>) {
+    for (const [id, price] of Object.entries(next)) {
+      const { data, error } = await db.from("categories").update({ price }).eq("id", id).select();
+      if (error || !data?.length) return false;
+    }
+    setPrices(next);
+    return true;
+  }
   return [prices, save] as const;
 }
 export function Price({ id }: { id?: string }) {
