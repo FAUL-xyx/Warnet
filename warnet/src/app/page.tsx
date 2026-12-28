@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <p className="relative z-10 -mt-24 mb-20 px-5 text-center text-sm"><span className="rounded-full bg-ink/80 px-3 py-1">Status buka (demo): belum diatur owner</span></p>
+      <p className="mt-3 mb-20 px-5 text-center text-sm"><span className="rounded-full bg-ink/80 px-3 py-1">Status buka (demo): belum diatur owner</span></p>
       <div className="relative mx-auto -mt-16 max-w-6xl px-4"><BookingBar /></div>
 
       <section id="pc" className="mx-auto max-w-6xl px-5 py-20">

@@ -7,11 +7,11 @@ export function Hero() {
   const [color, setColor] = useState(false);
   return (
     <section className="relative overflow-hidden pt-24">
-      <h1 aria-label="S Warnet" className="pop text-center font-display text-[25vw] uppercase leading-[.85] md:text-[15rem]">S Warnet</h1>
-      <button onClick={() => setColor(!color)} aria-pressed={color} className="group relative -mt-[5vw] block h-[58svh] min-h-96 w-full">
+      <h1 aria-label="S Warnet" className="pop text-center font-display text-[22vw] uppercase leading-none md:text-[15rem]">S Warnet</h1>
+      <button onClick={() => setColor(!color)} aria-pressed={color} className="group relative mt-4 block h-72 w-full md:h-[55svh]">
         <img src="/hero.jpg" alt="Deretan PC gaming S Warnet" className={`h-full w-full object-cover transition duration-700 group-hover:grayscale-0 ${color ? "" : "grayscale"}`} />
         <svg viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden className="wave absolute -top-px left-0 h-12 w-[200%] fill-ink"><path d="M0 0H2880V50C2520 110 2160 0 1440 50C1080 110 720 0 0 50Z" /></svg>
-        <span className="absolute bottom-24 right-4 rounded-full bg-ink/80 px-3 py-1 text-sm">Sentuh untuk warna</span>
+        <span className="absolute bottom-3 right-4 rounded-full bg-ink/80 px-3 py-1 text-sm">Sentuh untuk warna</span>
       </button>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 text-text">
         <svg className="float absolute left-4 w-16 md:left-24 md:w-28" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 30v-6a16 16 0 0 1 32 0v6" /><rect x="6" y="28" width="9" height="13" rx="4" /><rect x="33" y="28" width="9" height="13" rx="4" /></svg>
