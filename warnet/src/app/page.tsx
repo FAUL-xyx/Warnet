@@ -7,12 +7,13 @@ export default function Home() {
   return (
     <main>
       <div className="mx-auto max-w-6xl px-3 pt-24">
-        <section className="relative h-[40rem] overflow-hidden rounded-[2rem]">
+        <h1 className="brand mb-4 text-center uppercase">S Warnet</h1>
+        <section className="relative h-[32rem] md:h-[38rem] overflow-hidden rounded-[2rem]">
           <img src="/hero.jpg" alt="Deretan PC gaming S Warnet" className="absolute inset-0 h-full w-full object-cover object-bottom" />
           <div className="absolute inset-0 bg-linear-to-b from-ink via-ink/75 via-45% to-transparent md:bg-linear-to-r md:via-40%" />
           <div className="rise relative p-6 md:pl-28 md:pt-16">
             <p className="text-xs uppercase tracking-[.25em] text-muted">Gaming · Internet · Cilacap</p>
-            <h1 className="mt-3 font-display text-6xl leading-none md:text-8xl">Datang, duduk,<br /><span className="text-[#8a5a36]">main.</span></h1>
+            <h2 className="mt-3 font-display text-5xl leading-none md:text-7xl">Datang, duduk,<br /><span className="text-[#8a5a36]">main.</span></h2>
             <p className="mt-4 max-w-xs">Pilih PC, tentukan jam, lalu tunggu konfirmasi.</p>
             <p className="mt-1 text-sm text-muted">Status buka (demo): belum diatur owner</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">

@@ -38,3 +38,16 @@ button:active, a.rounded-full:active { scale: .96; }
 .bg-neutral-200 button.bg-neutral-900 { background-color: #171717; }
 .spin { animation: spin 3s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
+
+.brand { font-family: var(--f-brand), sans-serif; font-weight: 700; font-size: min(21vw, 11rem); line-height: 1; text-shadow: .045em .05em 0 #c9793f; animation: rise .9s both; }
+@media (max-width: 639px) { html { font-size: 13.5px; } .field { font-size: 16px; } }
+.side { animation: side .6s both; }
+.stagger > * { animation: rise .6s both; }
+.stagger > :nth-child(2) { animation-delay: .12s; }
+.stagger > :nth-child(3) { animation-delay: .24s; }
+.stagger > :nth-child(n+4) { animation-delay: .36s; }
+.lift > * { transition: translate .25s, box-shadow .25s; }
+.lift > :hover { translate: 0 -6px; box-shadow: 0 18px 34px rgb(0 0 0 / .18); }
+.pulse { animation: pulse 1.8s ease-out infinite; }
+@keyframes side { from { opacity: 0; translate: -40px 0; } }
+@keyframes pulse { from { box-shadow: 0 0 0 0 #f59e0bcc; } to { box-shadow: 0 0 0 10px #f59e0b00; } }
