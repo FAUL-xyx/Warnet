@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { categories, rupiah } from "@/data/demo";
+import { CatPicker, HourPicker } from "@/components/Pickers";
 import { usePrices } from "@/data/store";
 
 type Booking = { code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; status: "pending" | "confirmed" | "rejected" | "cancelled" };
@@ -71,16 +72,10 @@ export default function BookingPage() {
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-panel p-4">
-          <label className="col-span-2">Kategori PC
-            <select className="field" value={f.cat} onChange={(e) => set({ cat: e.target.value })}>
-              {categories.map((x) => <option key={x.id} value={x.id}>{x.name}, {rupiah(prices[x.id])}/jam</option>)}
-            </select></label>
+          <CatPicker value={f.cat} prices={prices} onChange={(cat) => set({ cat })} />
           <label>Tanggal<input type="date" className="field" value={f.date} onChange={(e) => set({ date: e.target.value })} /></label>
           <label>Jam datang<input type="time" className="field" value={f.time} onChange={(e) => set({ time: e.target.value })} /></label>
-          <label className="col-span-2">Durasi
-            <select className="field" value={f.hours} onChange={(e) => set({ hours: Number(e.target.value) })}>
-              {[1, 2, 3, 4, 5].map((h) => <option key={h} value={h}>{h} jam</option>)}
-            </select></label>
+          <HourPicker value={f.hours} onChange={(hours) => set({ hours })} />
           <label className="col-span-2">Nama<input className="field" autoComplete="name" value={f.name} onChange={(e) => set({ name: e.target.value })} /></label>
           <label className="col-span-2">Nomor WhatsApp<input type="tel" className="field" autoComplete="tel" value={f.phone} onChange={(e) => set({ phone: e.target.value })} /></label>
           <p className="col-span-2 border-t border-dashed border-line pt-3">Estimasi: <span className="font-display text-3xl">{rupiah(prices[f.cat] * f.hours)}</span></p>

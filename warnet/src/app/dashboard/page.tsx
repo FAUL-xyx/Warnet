@@ -35,7 +35,7 @@ export default function Dashboard() {
     e.preventDefault();
     const next = { ...prices };
     for (const [k, v] of Object.entries(draft)) {
-      if (!(Number(v) >= 1000)) return setNote("Harga minimal Rp1.000.");
+      if (!(Number(v) >= 1000 && Number(v) <= 100000)) return setNote("Harga harus Rp1.000 sampai Rp100.000 per jam.");
       next[k] = Number(v);
     }
     savePrices(next); setDraft({}); setNote("Harga demo tersimpan.");

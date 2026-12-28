@@ -44,3 +44,5 @@ button:active, a.rounded-full:active, a.rounded-lg:active { scale: .96; }
 .bg-neutral-200 :is(form, aside, .bg-white) { background-color: rgb(255 255 255 / .6); border-color: #fff; }
 .bg-neutral-200 button:not(.bg-neutral-900, .bg-white) { border-color: rgb(120 120 120 / .35); }
 :is(.bg-neutral-900) { background-color: rgb(23 23 23 / .84); }
+.spin { animation: spin 3s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }

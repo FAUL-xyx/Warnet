@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { categories } from "@/data/demo";
+import { PcArt } from "@/components/Pickers";
 import { Price } from "@/data/store";
 
 export function Hero() {
@@ -27,8 +28,9 @@ export function PcCards() {
         const on = open === c.id;
         return (
           <article key={c.id} className="reveal relative h-96 w-[78%] shrink-0 snap-start overflow-hidden rounded-3xl border border-line bg-panel p-5 md:w-auto">
-            <div className="morph mx-auto flex h-40 w-40 items-center justify-center bg-accent font-display text-4xl uppercase text-ink">{c.name}</div>
-            <p className="mt-6 text-center font-display text-4xl"><Price id={c.id} /></p>
+            <PcArt id={c.id} className="float mx-auto h-40" />
+            <p className="mt-3 text-center font-display text-3xl uppercase text-accent">{c.name}</p>
+            <p className="text-center font-display text-4xl"><Price id={c.id} /></p>
             <p className="text-center text-muted">per jam (demo)</p>
             <div id={`spek-${c.id}`} className={`absolute inset-0 flex flex-col justify-center bg-text p-6 text-xl text-ink transition-[clip-path,visibility] duration-700 ${on ? "visible [clip-path:circle(150%_at_50%_100%)]" : "invisible [clip-path:circle(0%_at_50%_100%)]"}`}>
               <h3 className="font-display text-5xl uppercase">{c.name}</h3>
