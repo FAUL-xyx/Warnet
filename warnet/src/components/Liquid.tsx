@@ -4,22 +4,6 @@ import { categories } from "@/data/demo";
 import { PcArt } from "@/components/Pickers";
 import { Price } from "@/data/store";
 
-export function Hero() {
-  return (
-    <section className="relative overflow-hidden pt-24">
-      <h1 aria-label="S Warnet" className="pop text-center font-display text-[22vw] uppercase leading-none md:text-[15rem]">S Warnet</h1>
-      <div className="relative mt-4 h-72 w-full md:h-[55svh]">
-        <img src="/hero.jpg" alt="Deretan PC gaming S Warnet" className="h-full w-full object-cover" />
-        <svg viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden className="wave absolute -top-px left-0 h-12 w-[200%] fill-ink"><path d="M0 0H2880V50C2520 110 2160 0 1440 50C1080 110 720 0 0 50Z" /></svg>
-      </div>
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 text-text">
-        <svg className="float absolute left-4 w-16 md:left-24 md:w-28" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 30v-6a16 16 0 0 1 32 0v6" /><rect x="6" y="28" width="9" height="13" rx="4" /><rect x="33" y="28" width="9" height="13" rx="4" /></svg>
-        <svg className="float absolute right-6 -top-16 w-10 [animation-delay:-3s] md:right-32 md:w-16" viewBox="0 0 32 48" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="4" width="24" height="40" rx="12" /><path d="M16 4v16M4 20h24" /></svg>
-      </div>
-    </section>
-  );
-}
-
 export function PcCards() {
   const [open, setOpen] = useState("");
   return (
@@ -28,7 +12,7 @@ export function PcCards() {
         const on = open === c.id;
         return (
           <article key={c.id} className="reveal relative h-96 w-[78%] shrink-0 snap-start overflow-hidden rounded-3xl border border-line bg-panel p-5 md:w-auto">
-            <PcArt id={c.id} className="float mx-auto h-40" />
+            <PcArt id={c.id} className="mx-auto h-36" />
             <p className="mt-3 text-center font-display text-3xl uppercase text-accent">{c.name}</p>
             <p className="text-center font-display text-4xl"><Price id={c.id} /></p>
             <p className="text-center text-muted">per jam (demo)</p>

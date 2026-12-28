@@ -3,18 +3,18 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { business } from "@/data/demo";
 
-const links = [["PC & harga", "/#pc"], ["Fasilitas", "/#fasilitas"], ["Lokasi", "/#lokasi"]];
+const links = [["Home", "/"], ["PC & harga", "/#pc"], ["Fasilitas", "/#fasilitas"], ["Lokasi", "/#lokasi"]];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const items = links.map(([label, href]) => (
-    <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-full px-4 py-2 hover:bg-line">{label}</a>
+    <a key={href} href={href} onClick={() => setOpen(false)} className={`rounded-full px-4 py-2 ${href === path ? "bg-accent text-ink" : "hover:bg-line"}`}>{label}</a>
   ));
   if (path.startsWith("/dashboard")) return null;
   return (
     <header className="fixed inset-x-0 top-0 z-20 p-3">
-      <div className="mx-auto max-w-6xl rounded-3xl border border-line bg-ink/90 px-4 py-2 backdrop-blur">
+      <div className="mx-auto max-w-6xl rounded-3xl border border-line px-4 py-2 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <a href="/" className="font-display text-2xl">{business.name}</a>
           <nav className="hidden gap-1 md:flex">{items}</nav>

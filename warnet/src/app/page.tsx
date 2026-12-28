@@ -1,14 +1,33 @@
 import { Price } from "@/data/store";
-import { Hero, PcCards } from "@/components/Liquid";
-import BookingBar from "@/components/BookingBar";
+import Panels from "@/components/Panels";
+import { PcCards } from "@/components/Liquid";
 import { facilities, promo, reviews } from "@/data/demo";
 
 export default function Home() {
   return (
     <main>
-      <Hero />
-      <p className="mt-3 mb-20 px-5 text-center text-sm"><span className="rounded-full bg-ink/80 px-3 py-1">Status buka (demo): belum diatur owner</span></p>
-      <div className="relative mx-auto -mt-16 max-w-6xl px-4"><BookingBar /></div>
+      <div className="mx-auto max-w-6xl px-3 pt-24">
+        <section className="relative h-[40rem] overflow-hidden rounded-[2rem]">
+          <img src="/hero.jpg" alt="Deretan PC gaming S Warnet" className="absolute inset-0 h-full w-full object-cover object-bottom" />
+          <div className="absolute inset-0 bg-linear-to-b from-ink via-ink/75 via-45% to-transparent md:bg-linear-to-r md:via-40%" />
+          <div className="rise relative p-6 md:pl-28 md:pt-16">
+            <p className="text-xs uppercase tracking-[.25em] text-muted">Gaming · Internet · Cilacap</p>
+            <h1 className="mt-3 font-display text-6xl leading-none md:text-8xl">Datang, duduk,<br /><span className="text-[#8a5a36]">main.</span></h1>
+            <p className="mt-4 max-w-xs">Pilih PC, tentukan jam, lalu tunggu konfirmasi.</p>
+            <p className="mt-1 text-sm text-muted">Status buka (demo): belum diatur owner</p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a href="/booking" className="rounded-full bg-accent px-6 py-3 text-ink">Booking sekarang →</a>
+              <a href="#pc" className="rounded-full px-5 py-3">Lihat PC</a>
+            </div>
+          </div>
+          <aside aria-label="Pintasan" className="absolute left-4 top-16 hidden flex-col gap-2 rounded-full p-2 md:flex">
+            {[["#pc", "PC", "▦"], ["#fasilitas", "Fasilitas", "✦"], ["#lokasi", "Lokasi", "⌖"]].map(([h, t, icon]) => (
+              <a key={h} href={h} aria-label={t} title={t} className="grid h-10 w-10 place-items-center rounded-full">{icon}</a>
+            ))}
+          </aside>
+        </section>
+        <Panels />
+      </div>
 
       <section id="pc" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-5xl">Pilih PC</h2>
@@ -44,7 +63,6 @@ export default function Home() {
         <div className="mt-4 md:grid md:grid-cols-2 md:gap-x-12">
           {reviews.map((r) => (
             <blockquote key={r.name} className="reveal border-b border-line py-5">
-              <img src="/barisan.jpg" alt="" className="morph float mb-3 h-20 w-20 object-cover" />
               <p className="text-accent" aria-label={`${r.rating} dari 5 bintang`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
               <p className="mt-2 text-lg">{r.comment}</p>
               <footer className="mt-1 text-sm text-muted">{r.name}</footer>

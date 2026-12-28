@@ -16,14 +16,14 @@ export function PcArt({ id, className }: { id: string; className?: string }) {
           <g className="spin">
             {[0, 72, 144, 216, 288].map((a) => <path key={a} d="M0 0C3-4 9-7 5-11C0-12-3-6 0 0Z" fill={color} transform={`rotate(${a})`} />)}
           </g>
-          <circle r="2.5" fill="#f1eee8" />
+          <circle r="2.5" fill="#fff" />
         </g>
       ))}
     </svg>
   );
 }
 
-const box = "cursor-pointer border border-white/20 bg-white/5 text-center transition has-checked:border-accent has-checked:bg-accent/25 has-focus-visible:outline-2";
+const box = "cursor-pointer border border-line bg-white/50 text-center transition has-checked:border-accent has-checked:bg-accent/15 has-focus-visible:outline-2";
 
 export function CatPicker({ value, prices, onChange }: { value: string; prices: Record<string, number>; onChange: (id: string) => void }) {
   return (
