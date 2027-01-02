@@ -3,13 +3,15 @@ import { useEffect, useState } from "react";
 import { categories, rupiah } from "@/data/demo";
 import CountUp from "@/components/CountUp";
 import { db } from "@/data/supabase";
+import SiteEditor from "@/components/SiteEditor";
+import { wa } from "@/data/site";
 import PcEditor from "@/components/PcEditor";
 import { useCategories, usePrices } from "@/data/store";
 
-type Status = "pending" | "confirmed" | "rejected" | "cancelled";
+type Status = "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "no_show";
 type Booking = { id: string; code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; total: number; status: Status };
-const label = { pending: "Menunggu", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan" };
-const tabs = ["Ringkasan", "Booking", "PC", "Harga"];
+const label = { pending: "Menunggu", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan", completed: "Selesai", no_show: "Tidak datang" };
+const tabs = ["Ringkasan", "Booking", "PC", "Harga", "Profil"];
 
 export default function Dashboard() {
   const [owner, setOwner] = useState<boolean | null>(null);
@@ -20,6 +22,8 @@ export default function Dashboard() {
   const [cats, reloadCats] = useCategories();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
+  const [find, setFind] = useState("");
+  const [filter, setFilter] = useState("");
 
   async function load() {
     const { data, error } = await db.from("bookings").select("*").order("start_at");
@@ -63,6 +67,12 @@ export default function Dashboard() {
     setNote(error ? error.message : data.length ? "" : "Perubahan tidak tersimpan.");
     load();
   }
+  const [armed, setArmed] = useState("");
+  // ketuk dua kali supaya tidak salah pencet
+  const confirmStep = (id: string, s: Status) => {
+    if (armed !== id + s) { setArmed(id + s); return setNote(`Ketuk "${s === "cancelled" ? "Batalkan" : label[s]}" sekali lagi untuk memastikan.`); }
+    setArmed(""); setStatus(id, s);
+  };
   async function submitPrices(e: React.FormEvent) {
     e.preventDefault();
     const next = { ...prices };
@@ -98,7 +108,7 @@ export default function Dashboard() {
   const week = days.map((_, i) => list.filter((b) => (new Date(b.date + "T00:00").getDay() + 6) % 7 === i).length);
   const max = Math.max(1, ...week);
   const points = week.map((n, i) => `${10 + i * 50},${110 - (n / max) * 95}`).join(" ");
-  const done = list.length ? Math.round((count("confirmed") / list.length) * 100) : 0;
+  const done = list.length ? Math.round(((count("confirmed") + count("completed")) / list.length) * 100) : 0;
   const card = "rise rounded-3xl bg-white p-5 shadow-sm";
   const dark = "rise rounded-3xl bg-neutral-900 p-5 text-white";
 
@@ -157,14 +167,27 @@ export default function Dashboard() {
             <h2 className="font-semibold">Daftar booking</h2>
           </div>
           {!list.length && <p className="mt-3 text-neutral-600">Belum ada booking.</p>}
+          <div className="mt-3 flex flex-wrap gap-2 text-neutral-900">
+            <input aria-label="Cari booking" placeholder="Cari nama, nomor, atau kode" className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 py-2" value={find} onChange={(e) => setFind(e.target.value)} />
+            <select aria-label="Filter status" className="rounded-full bg-white px-4 py-2" value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="">Semua status</option>
+              {Object.entries(label).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </div>
           <ul className="stagger lift mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {[...list].reverse().map((b) => (
+            {[...list].reverse().filter((b) => (!filter || b.status === filter) && `${b.name} ${b.phone} ${b.code}`.toLowerCase().includes(find.toLowerCase())).map((b) => (
               <li key={b.code} className={`${b.status === "pending" ? dark : card} transition-transform hover:-translate-y-1`}>
                 <p className="flex items-center gap-2 text-sm">{b.status === "pending" && <span className="pulse h-2 w-2 rounded-full bg-amber-500" />}{label[b.status]}</p>
                 <p className="font-display text-2xl">{b.name}</p>
                 <p className="text-sm">{cat(b.cat).name}, {b.hours} jam, {rupiah(b.total)}</p>
                 <p className="text-sm">{b.date} pukul {b.time}</p>
                 <p className="text-sm opacity-70">{b.code}, {b.phone}</p>
+                <a href={wa(b.phone)} target="_blank" rel="noreferrer" className="text-sm underline">Chat WhatsApp</a>
+                {b.status === "confirmed" && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {(["completed", "no_show", "cancelled"] as const).map((s) => <button key={s} onClick={() => confirmStep(b.id, s)} className="rounded-full border border-neutral-300 px-3 py-1 text-sm">{s === "cancelled" ? "Batalkan" : label[s]}</button>)}
+                  </div>
+                )}
                 {b.status === "pending" && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {isFull(b) && <p className="w-full text-sm text-amber-300">Slot {cat(b.cat).name} di jam ini penuh (maks. {cat(b.cat).capacity} PC).</p>}
@@ -176,6 +199,8 @@ export default function Dashboard() {
             ))}
           </ul>
         </>)}
+
+        {tab === "Profil" && <SiteEditor />}
 
         {tab === "Harga" && (
           <form onSubmit={submitPrices} className={`${card} mt-4 max-w-md space-y-3`}>

@@ -5,9 +5,9 @@ import { CatPicker, HourPicker } from "@/components/Pickers";
 import { db, ready } from "@/data/supabase";
 import { usePrices } from "@/data/store";
 
-type Booking = { code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; status: "pending" | "confirmed" | "rejected" | "cancelled" };
+type Booking = { code: string; name: string; phone: string; cat: string; date: string; time: string; hours: number; status: "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "no_show" };
 const KEY = "swarnet-last-booking";
-const label = { pending: "Menunggu konfirmasi", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan" };
+const label = { pending: "Menunggu konfirmasi", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan", completed: "Selesai", no_show: "Tidak datang" };
 const start = (b: { date: string; time: string }) => new Date(`${b.date}T${b.time}`).getTime();
 
 export default function BookingPage() {

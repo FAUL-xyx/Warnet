@@ -1,7 +1,7 @@
 import { Price } from "@/data/store";
+import SiteSections, { OpenStatus } from "@/components/SiteSections";
 import Panels from "@/components/Panels";
 import { PcCards } from "@/components/Liquid";
-import { facilities, promo, reviews } from "@/data/demo";
 
 export default function Home() {
   return (
@@ -14,7 +14,7 @@ export default function Home() {
             <p className="text-xs uppercase tracking-[.25em] text-muted">Gaming · Internet · Cilacap</p>
             <h1 className="mt-3 font-display text-5xl leading-none md:text-7xl">Datang, duduk,<br /><span className="text-[#8a5a36]">main.</span></h1>
             <p className="mt-4 max-w-xs">Pilih PC, tentukan jam, lalu tunggu konfirmasi.</p>
-            <p className="mt-1 text-sm text-muted">Status buka (demo): belum diatur owner</p>
+            <p className="mt-1 text-sm text-muted"><OpenStatus /></p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a href="/booking" className="rounded-full bg-accent px-6 py-3 text-ink">Booking sekarang →</a>
               <a href="#pc" className="rounded-full px-5 py-3">Lihat PC</a>
@@ -43,33 +43,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="fasilitas" className="mx-auto max-w-6xl px-5 pb-20">
-        <h2 className="font-display text-5xl">Fasilitas</h2>
-        <p className="mt-1 text-sm text-muted">Contoh, menunggu konfirmasi owner.</p>
-        <ul className="mt-6 grid grid-cols-2 gap-x-6 md:gap-x-12">
-          {facilities.map((x) => <li key={x} className="border-b border-line py-4 text-xl">{x}</li>)}
-        </ul>
-      </section>
-      <section className="mx-auto max-w-6xl px-5 pb-20">
-        <div className="border-l-4 border-accent bg-panel p-6">
-          <h2 className="font-display text-4xl">{promo.title}</h2>
-          <p className="mt-2 text-muted">{promo.text}</p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 pb-20">
-        <h2 className="font-display text-5xl">Ulasan</h2>
-        <p className="mt-1 text-sm text-muted">Contoh tampilan, bukan ulasan pelanggan asli.</p>
-        <div className="mt-4 grid grid-cols-2 gap-x-6 md:gap-x-12">
-          {reviews.map((r) => (
-            <blockquote key={r.name} className="reveal border-b border-line py-5">
-              <p className="text-accent" aria-label={`${r.rating} dari 5 bintang`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
-              <p className="mt-2 text-lg">{r.comment}</p>
-              <footer className="mt-1 text-sm text-muted">{r.name}</footer>
-            </blockquote>
-          ))}
-        </div>
-      </section>
+      <SiteSections />
     </main>
   );
 }
